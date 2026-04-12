@@ -909,10 +909,28 @@ fn parse_gemini_file_json(content: &str) -> GeminiCredentials {
 
 // ── Gemini Token 刷新 ──────────────────────────────────────
 
-/// Gemini OAuth Client 凭据（公开值，来自 Gemini CLI 源码 google-gemini/gemini-cli）
-const GEMINI_OAUTH_CLIENT_ID: &str =
-    "681255809395-oo8ft2oprdrnp9e3aqf6av3hmdib135j.apps.googleusercontent.com";
-const GEMINI_OAUTH_CLIENT_SECRET: &str = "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";
+/// Gemini OAuth Client 凭据
+/// 来自 Gemini CLI 源码 google-gemini/gemini-cli（公开值）
+/// 如果环境变量未设置则使用默认值
+fn get_gemini_oauth_client_id() -> &'static str {
+    static CELL: std::sync::OnceLock<String> = std::sync::OnceLock::new();
+    CELL.get_or_init(|| {
+        std::env::var("GEMINI_OAUTH_CLIENT_ID").unwrap_or_else(|_| {
+            // Gemini CLI 公开的 OAuth Client ID
+            "681255809395-oo8ft2oprdrnp9e3aqf6av3hmdib135j.apps.googleusercontent.com".to_string()
+        })
+    })
+}
+
+fn get_gemini_oauth_client_secret() -> &'static str {
+    static CELL: std::sync::OnceLock<String> = std::sync::OnceLock::new();
+    CELL.get_or_init(|| {
+        std::env::var("GEMINI_OAUTH_CLIENT_SECRET").unwrap_or_else(|_| {
+            // Gemini CLI 公开的 OAuth Client Secret
+            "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".to_string()
+        })
+    })
+}
 
 /// 使用 refresh_token 刷新 Gemini access token
 ///
@@ -924,8 +942,8 @@ async fn refresh_gemini_token(refresh_token: &str) -> Option<String> {
     let resp = client
         .post("https://oauth2.googleapis.com/token")
         .form(&[
-            ("client_id", GEMINI_OAUTH_CLIENT_ID),
-            ("client_secret", GEMINI_OAUTH_CLIENT_SECRET),
+            ("client_id", get_gemini_oauth_client_id()),
+            ("client_secret", get_gemini_oauth_client_secret()),
             ("refresh_token", refresh_token),
             ("grant_type", "refresh_token"),
         ])
