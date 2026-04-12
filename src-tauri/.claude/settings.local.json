@@ -1,0 +1,14 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(pnpm typecheck:*)",
+      "Bash(cargo check:*)",
+      "Bash(cargo clippy:*)",
+      "Bash(pnpm build:*)",
+      "Bash(taskkill /F /IM cc-switch.exe)",
+      "Bash(taskkill:*)",
+      "Bash(ls:*)",
+      "Bash(powershell:*)"
+    ]
+  }
+}

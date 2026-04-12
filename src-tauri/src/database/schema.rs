@@ -393,6 +393,16 @@ impl Database {
                         Self::migrate_v5_to_v6(conn)?;
                         Self::set_user_version(conn, 6)?;
                     }
+                    6 => {
+                        log::info!("迁移数据库从 v6 到 v7（python env 配置更新）");
+                        Self::migrate_v6_to_v7(conn)?;
+                        Self::set_user_version(conn, 7)?;
+                    }
+                    7 => {
+                        log::info!("迁移数据库从 v7 到 v8（添加 python_projects.is_current 字段）");
+                        Self::migrate_v7_to_v8(conn)?;
+                        Self::set_user_version(conn, 8)?;
+                    }
                     _ => {
                         return Err(AppError::Database(format!(
                             "未知的数据库版本 {version}，无法迁移到 {SCHEMA_VERSION}"
@@ -1042,6 +1052,49 @@ impl Database {
         }
 
         log::info!("v5 -> v6 迁移完成：已添加使用量日聚合表，统一 copilot 模板类型");
+        Ok(())
+    }
+
+    fn migrate_v6_to_v7(conn: &Connection) -> Result<(), AppError> {
+        conn.execute(
+            "CREATE TABLE IF NOT EXISTS python_projects (
+            id TEXT PRIMARY KEY,
+            name TEXT NOT NULL,
+            path TEXT NOT NULL,
+            env_files TEXT NOT NULL DEFAULT '[]',
+            field_mapping TEXT NOT NULL DEFAULT '{}',
+            \"values\" TEXT NOT NULL DEFAULT '{}',
+            is_current INTEGER NOT NULL DEFAULT 0,
+            created_at INTEGER NOT NULL,
+            updated_at INTEGER NOT NULL
+            )",
+            [],
+        )
+        .map_err(|e| AppError::Database(format!("创建 python_projects 表失败: {e}")))?;
+        conn.execute(
+            "CREATE INDEX IF NOT EXISTS idx_python_projects_path ON python_projects(path);",
+            [],
+        )
+        .map_err(|e| AppError::Database(format!("创建 python_projects 索引失败: {e}")))?;
+        Ok(())
+    }
+
+    fn migrate_v7_to_v8(conn: &Connection) -> Result<(), AppError> {
+        // 添加 is_current 列到 python_projects 表（如果不存在）
+        // SQLite 不支持 IF NOT EXISTS for columns，需要检查列是否存在
+        let columns: Vec<String> = conn
+            .prepare("PRAGMA table_info(python_projects)")?
+            .query_map([], |row| row.get::<_, String>(1))?
+            .filter_map(|r| r.ok())
+            .collect();
+
+        if !columns.iter().any(|c| c == "is_current") {
+            conn.execute(
+                "ALTER TABLE python_projects ADD COLUMN is_current INTEGER NOT NULL DEFAULT 0",
+                [],
+            )
+            .map_err(|e| AppError::Database(format!("添加 is_current 列失败: {e}")))?;
+        }
         Ok(())
     }
 

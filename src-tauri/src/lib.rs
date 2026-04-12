@@ -1111,6 +1111,16 @@ pub fn run() {
             commands::enter_lightweight_mode,
             commands::exit_lightweight_mode,
             commands::is_lightweight_mode,
+            // PythonEnv management
+            commands::pythonenv::list_python_projects,
+            commands::pythonenv::get_python_project,
+            commands::pythonenv::add_python_project,
+            commands::pythonenv::update_python_project,
+            commands::pythonenv::delete_python_project,
+            commands::pythonenv::set_current_python_project,
+            commands::pythonenv::scan_project_env_files,
+            commands::pythonenv::read_project_env_file,
+            commands::pythonenv::sync_to_env_files,
         ]);
 
     let app = builder

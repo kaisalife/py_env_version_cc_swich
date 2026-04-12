@@ -21,6 +21,7 @@ import {
   KeyRound,
   Shield,
   Cpu,
+  FileCode,
 } from "lucide-react";
 import type { Provider, VisibleApps } from "@/types";
 import type { EnvConflict } from "@/types/env";
@@ -58,6 +59,7 @@ import { SkillsPage } from "@/components/skills/SkillsPage";
 import UnifiedSkillsPanel from "@/components/skills/UnifiedSkillsPanel";
 import { DeepLinkImportDialog } from "@/components/DeepLinkImportDialog";
 import { AgentsPanel } from "@/components/agents/AgentsPanel";
+import { PythonProjectList } from "@/components/pythonenv";
 import { UniversalProviderPanel } from "@/components/universal";
 import { McpIcon } from "@/components/BrandIcons";
 import { Button } from "@/components/ui/button";
@@ -85,7 +87,8 @@ type View =
   | "workspace"
   | "openclawEnv"
   | "openclawTools"
-  | "openclawAgents";
+  | "openclawAgents"
+  | "pythonenv";
 
 interface WebDavSyncStatusUpdatedPayload {
   source?: string;
@@ -129,6 +132,7 @@ const VALID_VIEWS: View[] = [
   "openclawEnv",
   "openclawTools",
   "openclawAgents",
+  "pythonenv",
 ];
 
 const getInitialView = (): View => {
@@ -792,6 +796,8 @@ function App() {
           return <ToolsPanel />;
         case "openclawAgents":
           return <AgentsDefaultsPanel />;
+        case "pythonenv":
+          return <PythonProjectList />;
         default:
           return (
             <div className="px-6 flex flex-col flex-1 min-h-0 overflow-hidden">
@@ -960,6 +966,8 @@ function App() {
                   {currentView === "openclawTools" && t("openclaw.tools.title")}
                   {currentView === "openclawAgents" &&
                     t("openclaw.agents.title")}
+                  {currentView === "pythonenv" &&
+                    t("pythonenv.title", { defaultValue: "Python Env" })}
                 </h1>
               </div>
             ) : (
@@ -1260,6 +1268,15 @@ function App() {
                                 title={t("mcp.title")}
                               >
                                 <McpIcon size={16} />
+                              </Button>
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                onClick={() => setCurrentView("pythonenv")}
+                                className="text-muted-foreground hover:text-foreground hover:bg-black/5 dark:hover:bg-white/5"
+                                title={t("pythonenv.title", { defaultValue: "Python Env" })}
+                              >
+                                <FileCode className="w-4 h-4" />
                               </Button>
                             </>
                           )}

@@ -8,6 +8,7 @@ pub mod omo;
 pub mod prompt;
 pub mod provider;
 pub mod proxy;
+pub mod pythonenv;
 pub mod skill;
 pub mod speedtest;
 pub mod stream_check;

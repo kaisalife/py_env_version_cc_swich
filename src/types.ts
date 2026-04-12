@@ -566,3 +566,27 @@ export interface OpenClawToolsConfig {
   deny?: string[];
   [key: string]: unknown; // preserve unknown fields
 }
+
+// ============================================================================
+// PythonEnv - Python 项目 .env 文件管理
+// ============================================================================
+
+// 字段映射配置
+export interface FieldMapping {
+  url: string | null;
+  apiKey: string | null;
+  modelName: string | null;
+}
+
+// Python 项目配置
+export interface PythonProject {
+  id: string;
+  name: string;
+  path: string;
+  envFiles: string[];
+  fieldMapping: FieldMapping;
+  values: Record<string, string>;
+  isCurrent: boolean;
+  createdAt: number;
+  updatedAt: number;
+}
